@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>arXiv Radar · Your personalized paper feed</title>
+<meta name="description" content="A personalized daily arXiv feed: on-device embeddings, Rocchio relevance feedback from your likes, MMR diversification, BERTopic-style topic maps and BibTeX export.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%23b31b1b'/><circle cx='32' cy='32' r='16' fill='none' stroke='%23fff' stroke-width='4'/><circle cx='32' cy='32' r='6' fill='%23fff'/><path d='M32 32 L50 18' stroke='%23fff' stroke-width='4'/></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">📡 arXiv Radar <small id="meta"></small></div>
+  <nav class="tabs" role="tablist">
+    <button class="on" data-tab="feed">For you</button>
+    <button data-tab="topics">Topics</button>
+    <button data-tab="search">Search</button>
+    <button data-tab="saved">Saved <span id="nSaved" class="count">0</span></button>
+    <button data-tab="profile">Interests</button>
+  </nav>
+</header>
+
+<main>
+  <p class="status"><progress id="prog" hidden></progress><span id="status">Loading today's papers…</span></p>
+
+  <section id="tab-feed"><div class="hint" id="feedHint"></div><ol class="papers" id="feed"></ol></section>
+  <section id="tab-topics" hidden><div class="topics" id="topics"></div><ol class="papers" id="topicPapers"></ol></section>
+  <section id="tab-search" hidden>
+    <form id="searchForm" class="search"><input id="q" placeholder="Search by meaning: “benchmarks for tool-using agents”" autocomplete="off"><button class="btn">Search</button></form>
+    <ol class="papers" id="results"></ol>
+  </section>
+  <section id="tab-saved" hidden>
+    <div class="row"><button class="btn" id="bib">⬇ Export BibTeX</button><button class="btn ghost" id="copyBib">Copy BibTeX</button></div>
+    <ol class="papers" id="saved"></ol>
+  </section>
+  <section id="tab-profile" hidden>
+    <article class="card">
+      <h2>Your research interests</h2>
+      <p class="hint">One per line. Your feed blends these with what you 👍 and 👎 (Rocchio relevance feedback). Everything is stored only in this browser.</p>
+      <textarea id="interests" rows="7"></textarea>
+      <div class="row"><button class="btn" id="saveInterests">Update feed</button><button class="btn ghost" id="resetFeedback">Reset likes & dislikes</button></div>
+      <p class="hint" id="feedbackInfo"></p>
+    </article>
+  </section>
+</main>
+<footer>Papers from the <a href="https://arxiv.org/" target="_blank" rel="noopener">arXiv</a> API, refreshed daily by a GitHub Action. Thank you to arXiv for use of its open access interoperability. Embeddings: all-MiniLM-L6-v2 via transformers.js, computed on your device.</footer>
+<script type="module" src="src/app.js"></script>
+</body>
+</html>

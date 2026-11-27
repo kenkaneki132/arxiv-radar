@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <title type="html">ArXiv Query: search_query=cat:cs.CL</title>
+  <id>http://arxiv.org/api/fixture</id>
+  <updated>2026-11-26T00:00:00-05:00</updated>
+  <opensearch:totalResults>3</opensearch:totalResults>
+  <entry>
+    <id>http://arxiv.org/abs/2611.01234v2</id>
+    <updated>2026-11-25T10:00:00Z</updated>
+    <published>2026-11-24T18:30:00Z</published>
+    <title>Supervisor Agents with
+      Validated Memory</title>
+    <summary>  We study multi-agent LLM systems where a supervisor maintains
+      structured state via tool calls.  </summary>
+    <author><name>Ada Example</name></author>
+    <author><name>Bo Sample</name></author>
+    <link href="http://arxiv.org/abs/2611.01234v2" rel="alternate" type="text/html"/>
+    <arxiv:primary_category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.MA" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.05678v1</id>
+    <updated>2026-11-23T09:00:00Z</updated>
+    <published>2026-11-23T09:00:00Z</published>
+    <title>Hybrid Retrieval Evaluation at Scale</title>
+    <summary>Reciprocal rank fusion and cross-encoder reranking for RAG.</summary>
+    <author><name>Cy Placeholder</name></author>
+    <arxiv:primary_category term="cs.IR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.IR" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2610.99999v1</id>
+    <updated>2026-10-01T09:00:00Z</updated>
+    <published>2026-10-01T09:00:00Z</published>
+    <title>An Older Paper</title>
+    <summary>Outside the rolling window.</summary>
+    <author><name>Dee Old</name></author>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+  </entry>
+</feed>
