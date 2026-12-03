@@ -12,22 +12,25 @@
 <header class="top">
   <div class="brand">📡 arXiv Radar <small id="meta"></small></div>
   <nav class="tabs" role="tablist">
-    <button class="on" data-tab="feed">For you</button>
-    <button data-tab="topics">Topics</button>
-    <button data-tab="search">Search</button>
-    <button data-tab="saved">Saved <span id="nSaved" class="count">0</span></button>
-    <button data-tab="profile">Interests</button>
+    <button class="on" role="tab" aria-selected="true" data-tab="feed">For you</button>
+    <button role="tab" data-tab="topics">Topics</button>
+    <button role="tab" data-tab="search">Search</button>
+    <button role="tab" data-tab="saved">Saved <span id="nSaved" class="count">0</span></button>
+    <button role="tab" data-tab="profile">Interests</button>
   </nav>
 </header>
 
 <main>
-  <p class="status"><progress id="prog" hidden></progress><span id="status">Loading today's papers…</span></p>
+  <p class="status" role="status" aria-live="polite"><progress id="prog" hidden></progress><span id="status">Loading today's papers…</span></p>
 
-  <section id="tab-feed"><div class="hint" id="feedHint"></div><ol class="papers" id="feed"></ol></section>
-  <section id="tab-topics" hidden><div class="topics" id="topics"></div><ol class="papers" id="topicPapers"></ol></section>
+  <section id="tab-feed"><div class="hint" id="feedHint"></div><ol class="papers" id="feed"></ol>
+    <div class="more" id="feedMore" hidden><button class="btn ghost" type="button">Show more</button></div></section>
+  <section id="tab-topics" hidden><div class="topics" id="topics"></div><ol class="papers" id="topicPapers"></ol>
+    <div class="more" id="topicMore" hidden><button class="btn ghost" type="button">Show more</button></div></section>
   <section id="tab-search" hidden>
     <form id="searchForm" class="search"><input id="q" placeholder="Search by meaning: “benchmarks for tool-using agents”" autocomplete="off"><button class="btn">Search</button></form>
     <ol class="papers" id="results"></ol>
+    <div class="more" id="searchMore" hidden><button class="btn ghost" type="button">Show more</button></div>
   </section>
   <section id="tab-saved" hidden>
     <div class="row"><button class="btn" id="bib">⬇ Export BibTeX</button><button class="btn ghost" id="copyBib">Copy BibTeX</button></div>

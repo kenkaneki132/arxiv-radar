@@ -103,3 +103,28 @@ def test_main_writes_feed_file(tmp_path, monkeypatch):
     data = json.loads(out.read_text(encoding="utf-8"))
     assert data["count"] == len(data["papers"]) == 2
     assert data["categories"] == fa.CATEGORIES
+
+
+def test_merge_keeps_embedding_of_unchanged_version_and_drops_it_on_new_version():
+    papers = fa.parse_atom(XML)
+    stored = [dict(p, vec="AAEC") for p in papers]
+    again = fa.merge(stored, papers, days=14, now=NOW)
+    assert all(p.get("vec") == "AAEC" for p in again)                          # re-fetched, same version
+    newer = [dict(papers[0], version=papers[0]["version"] + 1)]
+    bumped = fa.merge(stored, newer, days=14, now=NOW)
+    assert "vec" not in next(p for p in bumped if p["id"] == papers[0]["id"])  # new version gets re-embedded
+
+
+def test_main_carries_embedding_metadata_forward(tmp_path, monkeypatch):
+    monkeypatch.setattr(fa, "fetch", lambda url: XML)
+    monkeypatch.setattr(fa.time, "sleep", lambda s: None)
+    original_merge = fa.merge
+    monkeypatch.setattr(fa, "merge", lambda e, n, days: original_merge(e, n, days=days, now=NOW))
+    out = tmp_path / "papers.json"
+    prev = {"embedding": {"model": "m@q8"}, "defaults": {"interests": ["x"], "vecs": ["AA=="]},
+            "papers": [dict(p, vec="AAEC") for p in fa.parse_atom(XML)]}
+    out.write_text(json.dumps(prev), encoding="utf-8")
+    assert fa.main(["--max", "100", "--page", "100", "--out", str(out)]) == 0
+    data = json.loads(out.read_text(encoding="utf-8"))
+    assert data["embedding"] == {"model": "m@q8"} and data["defaults"]["interests"] == ["x"]
+    assert all(p["vec"] == "AAEC" for p in data["papers"])

@@ -26,27 +26,61 @@ export const recency = (published, now, { days = 7, weight = 0.03 } = {}) =>
  * Maximal Marginal Relevance (Carbonell & Goldstein 1998): picks items that are relevant but not redundant.
  * score = λ·relevance − (1−λ)·max similarity to already selected items.
  */
-export function mmr(cands, k, lambda = 0.75) {
-  const pool = [...cands], out = [];
-  while (out.length < k && pool.length) {
-    let bi = 0, bs = -Infinity;
-    pool.forEach((c, i) => {
-      const red = out.length ? Math.max(...out.map((o) => dot(o.vec, c.vec))) : 0;
-      const s = lambda * c.score - (1 - lambda) * red;
-      if (s > bs) { bs = s; bi = i; }
-    });
-    out.push(pool.splice(bi, 1)[0]);
-  }
-  return out;
+export const mmr = (cands, k, lambda = 0.75) => mmrStream(cands, lambda).next(k);
+
+/**
+ * MMR as a stream: next(k) returns the next k picks, so a feed can show one page and select more on demand.
+ * Each candidate keeps its max similarity to everything picked so far, updated only against the newest pick,
+ * so a pick costs O(n) dot products instead of O(n·picked). Same order as picking all k at once.
+ */
+export function mmrStream(cands, lambda = 0.75) {
+  const n = cands.length, taken = new Uint8Array(n), red = new Float64Array(n);
+  let count = 0;
+  return {
+    get remaining() { return n - count; },
+    next(k) {
+      const out = [];
+      while (out.length < k && count < n) {
+        let bi = -1, bs = -Infinity;
+        for (let i = 0; i < n; i++) {
+          if (taken[i]) continue;
+          const s = lambda * cands[i].score - (1 - lambda) * (count ? red[i] : 0);
+          if (s > bs) { bs = s; bi = i; }
+        }
+        taken[bi] = 1;
+        out.push(cands[bi]);
+        for (let i = 0; i < n; i++) {
+          if (taken[i]) continue;
+          const d = dot(cands[bi].vec, cands[i].vec);
+          if (count === 0 || d > red[i]) red[i] = d;
+        }
+        count++;
+      }
+      return out;
+    },
+  };
+}
+
+function scorePapers(papers, vecs, profile, { now, exclude }) {
+  return papers.map((p, i) => ({ paper: p, vec: vecs[i], rel: profile && vecs[i] ? dot(profile, vecs[i]) : 0 }))
+    .filter((x) => x.vec && !exclude.has(x.paper.id))
+    .map((x) => ({ ...x, score: x.rel + recency(x.paper.published, now) }))
+    .sort((a, b) => b.score - a.score);
 }
 
 /** Ranks papers for a profile; excludes already-rated ids; optional MMR diversification. */
 export function rankPapers(papers, vecs, profile, { now = Date.now(), exclude = new Set(), k = 30, diversify = true } = {}) {
-  const scored = papers.map((p, i) => ({ paper: p, vec: vecs[i], rel: profile ? dot(profile, vecs[i]) : 0 }))
-    .filter((x) => !exclude.has(x.paper.id))
-    .map((x) => ({ ...x, score: x.rel + recency(x.paper.published, now) }))
-    .sort((a, b) => b.score - a.score);
+  const scored = scorePapers(papers, vecs, profile, { now, exclude });
   return diversify ? mmr(scored.slice(0, Math.max(k * 4, 60)), k) : scored.slice(0, k);
+}
+
+/**
+ * The whole feed as a lazily diversified stream: `next(k)` yields the next k papers. Papers without a
+ * vector yet are left out until they have one.
+ */
+export function rankStream(papers, vecs, profile, { now = Date.now(), exclude = new Set(), lambda = 0.75 } = {}) {
+  const scored = scorePapers(papers, vecs, profile, { now, exclude });
+  return { total: scored.length, stream: mmrStream(scored, lambda) };
 }
 
 /**

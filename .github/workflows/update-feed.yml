@@ -1,4 +1,5 @@
-# Daily data pipeline: fetch new arXiv papers, merge into the rolling 14-day feed, commit if changed.
+# Daily data pipeline: fetch new arXiv papers, merge into the rolling 14-day feed, embed the new ones,
+# commit if changed.
 name: Update arXiv feed
 
 on:
@@ -22,7 +23,19 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install pytest && python -m pytest -q tests
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm test
       - run: python scripts/fetch_arxiv.py --max 500 --days 14
+      - uses: actions/cache@v4
+        with:
+          path: .cache/transformers
+          key: transformers-all-MiniLM-L6-v2-q8
+      # Embed only the new papers with the same model the browser uses, so visitors get a ranked feed
+      # the moment the JSON arrives instead of embedding a thousand abstracts on their own device.
+      - run: node scripts/embed.mjs
       - name: Commit feed if it changed
         run: |
           git config user.name "github-actions[bot]"

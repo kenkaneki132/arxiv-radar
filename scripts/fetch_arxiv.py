@@ -69,14 +69,18 @@ def parse_atom(xml_text):
 
 
 def merge(existing, new, days=14, now=None):
-    """Dedupes by id (keeping the newest version), drops papers older than `days`, sorts newest first."""
+    """Dedupes by id (keeping the newest version and any embedding of an unchanged version), drops papers
+    older than `days`, sorts newest first."""
     now = now or datetime.now(timezone.utc)
     cutoff = now - timedelta(days=days)
     by_id = {p["id"]: p for p in existing}
     for p in new:
         old = by_id.get(p["id"])
-        if old is None or p["version"] >= old["version"]:
+        if old is None or p["version"] > old["version"]:
             by_id[p["id"]] = p
+        elif p["version"] == old["version"]:
+            # same paper version: take fresh metadata but keep its embedding (scripts/embed.mjs only embeds new ones)
+            by_id[p["id"]] = {**p, **({"vec": old["vec"]} if "vec" in old else {})}
     keep = [p for p in by_id.values() if _parse_time(p["published"]) >= cutoff]
     return sorted(keep, key=lambda p: (p["published"], p["id"]), reverse=True)
 
@@ -115,7 +119,8 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     out = Path(args.out)
-    existing = json.loads(out.read_text(encoding="utf-8"))["papers"] if out.exists() else []
+    previous = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {}
+    existing = previous.get("papers", [])
     fetched = []
     for start in range(0, args.max, args.page):
         page = parse_atom(fetch(build_query(CATEGORIES, start, args.page)))
@@ -127,7 +132,9 @@ def main(argv=None):
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({
         "generated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "categories": CATEGORIES, "days": args.days, "count": len(papers), "papers": papers,
+        "categories": CATEGORIES, "days": args.days,
+        **{k: previous[k] for k in ("embedding", "defaults") if k in previous},   # written by scripts/embed.mjs
+        "count": len(papers), "papers": papers,
     }, ensure_ascii=False, indent=0), encoding="utf-8")
     print(f"fetched {len(fetched)}, feed now has {len(papers)} papers -> {out}")
     return 0

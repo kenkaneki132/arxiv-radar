@@ -3,6 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "scripts": { "test": "node --test" },
-  "license": "MIT"
+  "scripts": {
+    "test": "node --test",
+    "embed": "node scripts/embed.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@huggingface/transformers": "3.8.1"
+  }
 }
